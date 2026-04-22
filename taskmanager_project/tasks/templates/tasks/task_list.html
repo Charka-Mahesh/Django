@@ -1,0 +1,92 @@
+{% extends 'tasks/base.html' %}
+{% block title %}All Tasks{% endblock %}
+{% block content %}
+<style>
+  .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+  .page-header h1 { font-size: 24px; font-weight: 700; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
+  .stat-card { background: white; border-radius: 12px; padding: 16px 20px; border: 1px solid #e2e8f0; }
+  .stat-card .num { font-size: 28px; font-weight: 700; color: #4361ee; }
+  .stat-card .lbl { font-size: 12px; color: #718096; margin-top: 2px; }
+  .filters { background: white; border-radius: 12px; padding: 16px 20px; margin-bottom: 20px; display: flex; gap: 14px; align-items: center; border: 1px solid #e2e8f0; flex-wrap: wrap; }
+  .filters label { font-size: 13px; color: #4a5568; font-weight: 600; }
+  .filters select { padding: 7px 12px; border-radius: 7px; border: 1px solid #e2e8f0; font-size: 13px; }
+  .filters button { padding: 7px 16px; background: #4361ee; color: white; border: none; border-radius: 7px; font-size: 13px; cursor: pointer; }
+  .task-table { background: white; border-radius: 12px; border: 1px solid #e2e8f0; overflow: hidden; }
+  table { width: 100%; border-collapse: collapse; }
+  th { background: #f7fafc; padding: 12px 16px; text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; color: #718096; font-weight: 700; border-bottom: 1px solid #e2e8f0; }
+  td { padding: 13px 16px; border-bottom: 1px solid #f0f2f5; font-size: 14px; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #f7fafc; }
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 100px; font-size: 11px; font-weight: 700; }
+  .badge-High      { background: #fed7d7; color: #9b2335; }
+  .badge-Medium    { background: #feebc8; color: #7b4f12; }
+  .badge-Low       { background: #c6f6d5; color: #1a6635; }
+  .badge-Pending   { background: #e2e8f0; color: #4a5568; }
+  .badge-Completed { background: #c6f6d5; color: #1a6635; }
+  .actions { display: flex; gap: 8px; }
+  .empty { padding: 48px; text-align: center; color: #a0aec0; font-size: 15px; }
+</style>
+
+<div class="page-header">
+  <h1>All Tasks</h1>
+  <a href="{% url 'task_create' %}" class="btn btn-primary">+ New Task</a>
+</div>
+
+<div class="stats">
+  <div class="stat-card"><div class="num">{{ total }}</div><div class="lbl">Total tasks</div></div>
+  <div class="stat-card"><div class="num" style="color:#e63946">{{ pending }}</div><div class="lbl">Pending</div></div>
+  <div class="stat-card"><div class="num" style="color:#f4a261">{{ in_progress }}</div><div class="lbl">In Progress</div></div>
+  <div class="stat-card"><div class="num" style="color:#38a169">{{ completed }}</div><div class="lbl">Completed</div></div>
+</div>
+
+<form method="GET" class="filters">
+  <label>Status:</label>
+  <select name="status">
+    <option value="">All</option>
+    <option value="Pending" {% if selected_status == 'Pending' %}selected{% endif %}>Pending</option>
+    <option value="In Progress" {% if selected_status == 'In Progress' %}selected{% endif %}>In Progress</option>
+    <option value="Completed" {% if selected_status == 'Completed' %}selected{% endif %}>Completed</option>
+  </select>
+  <label>Priority:</label>
+  <select name="priority">
+    <option value="">All</option>
+    <option value="High"   {% if selected_priority == 'High' %}selected{% endif %}>High</option>
+    <option value="Medium" {% if selected_priority == 'Medium' %}selected{% endif %}>Medium</option>
+    <option value="Low"    {% if selected_priority == 'Low' %}selected{% endif %}>Low</option>
+  </select>
+  <button type="submit">Filter</button>
+  <a href="{% url 'task_list' %}" style="font-size:13px;color:#718096;text-decoration:none;">Clear</a>
+</form>
+
+<div class="task-table">
+  {% if tasks %}
+  <table>
+    <thead>
+      <tr>
+        <th>#</th><th>Title</th><th>Priority</th><th>Status</th><th>Due Date</th><th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for task in tasks %}
+      <tr>
+        <td style="color:#a0aec0;">{{ forloop.counter }}</td>
+        <td><a href="{% url 'task_detail' task.pk %}" style="color:#4361ee;text-decoration:none;font-weight:500;">{{ task.title }}</a></td>
+        <td><span class="badge badge-{{ task.priority }}">{{ task.priority }}</span></td>
+        <td><span class="badge badge-{{ task.status }}">{{ task.status }}</span></td>
+        <td>{{ task.due_date|default:"—" }}</td>
+        <td>
+          <div class="actions">
+            <a href="{% url 'task_update' task.pk %}" class="btn btn-warning" style="padding:5px 12px;font-size:12px;">Edit</a>
+            <a href="{% url 'task_delete' task.pk %}" class="btn btn-danger"  style="padding:5px 12px;font-size:12px;">Delete</a>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty">No tasks found. <a href="{% url 'task_create' %}">Create your first task →</a></div>
+  {% endif %}
+</div>
+{% endblock %}
