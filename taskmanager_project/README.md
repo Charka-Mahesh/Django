@@ -41,8 +41,8 @@ taskmanager_project/
 
 ```bash
 # 1. Clone the repo
-git clone https://github.com/Charka-Mahesh/student-task-manager.git
-cd student-task-manager
+git clone https://github.com/Charka-Mahesh/taskmanager_project.git
+cd taskmanager_project
 
 # 2. Create virtual environment
 python -m venv venv
